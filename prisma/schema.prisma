@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MealType {
+  LUNCH
+  DINNER
+}
+
+enum BillStatus {
+  PENDING
+  PAID
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  customers Customer[]
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  adminId   String
+  name      String
+  phone     String?
+  location  String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  admin Admin          @relation(fields: [adminId], references: [id])
+  rates CustomerRate[]
+  meals MealEntry[]
+  bills Bill[]
+
+  @@index([adminId])
+}
+
+model CustomerRate {
+  id         String   @id @default(uuid())
+  customerId String
+  mealType   MealType
+  rate       Int // price in rupees
+  createdAt  DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@unique([customerId, mealType])
+}
+
+model MealEntry {
+  id         String   @id @default(uuid())
+  customerId String
+  mealType   MealType
+  date       DateTime // only date matters
+  rate       Int // stored for history safety
+  createdAt  DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@unique([customerId, mealType, date])
+  @@index([date])
+}
+
+model Bill {
+  id          String     @id @default(uuid())
+  customerId  String
+  month       Int // 1–12
+  year        Int
+  totalAmount Int
+  status      BillStatus @default(PENDING)
+  generatedAt DateTime   @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@unique([customerId, month, year])
+}
