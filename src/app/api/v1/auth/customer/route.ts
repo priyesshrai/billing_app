@@ -1,3 +1,4 @@
+import { MealPreference, MealType } from "@/app/generated/prisma/enums";
 import { isRateLimited } from "@/lib/limiter";
 import prisma from "@/lib/prisma";
 import { verifyUser } from "@/lib/verifyUser";
@@ -53,14 +54,43 @@ export async function POST(req: NextRequest) {
         { status: 409 }
       );
     }
-    await prisma.customer.create({
-      data: {
-        name: data.name.trim(),
-        phone: data.phone.trim(),
-        location: data.location.trim(),
-        adminId: validUser.sub,
-      },
+
+    await prisma.$transaction(async (tx) => {
+      const customer = await tx.customer.create({
+        data: {
+          name: data.name.trim(),
+          phone: data.phone.trim(),
+          location: data.location?.trim(),
+          mealPreference: data.mealType as MealPreference,
+          adminId: validUser.sub,
+        },
+      });
+
+      const ratesToCreate = [];
+
+      if (data.mealType !== "DINNER_ONLY") {
+        ratesToCreate.push({
+          customerId: customer.id,
+          mealType: "LUNCH" as MealType,
+          rate: data.rate,
+        });
+      }
+
+      if (data.mealType !== "LUNCH_ONLY") {
+        ratesToCreate.push({
+          customerId: customer.id,
+          mealType: "DINNER" as MealType,
+          rate: data.rate,
+        });
+      }
+
+      if (ratesToCreate.length > 0) {
+        await tx.customerRate.createMany({
+          data: ratesToCreate,
+        });
+      }
     });
+
     return NextResponse.json(
       {
         message: "Customer created successfully",
@@ -172,6 +202,7 @@ export async function GET(req: NextRequest) {
       50
     );
     const state = (searchParams.get("state") || "active").toLowerCase();
+    const mealType = (searchParams.get("meal") || "BOTH");
     const skip = (page - 1) * limit;
     const isActive = state === "inactive" ? false : true;
 
@@ -180,6 +211,7 @@ export async function GET(req: NextRequest) {
         where: {
           adminId: validUser.sub,
           isActive,
+          mealPreference: mealType as MealPreference,
         },
         include: {
           rates: true,
@@ -210,7 +242,7 @@ export async function GET(req: NextRequest) {
         },
       }),
     ]);
-    
+
     const pageCount = Math.ceil(total / limit);
 
     return NextResponse.json(

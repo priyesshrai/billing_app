@@ -12,6 +12,12 @@ enum MealType {
   DINNER
 }
 
+enum MealPreference {
+  LUNCH_ONLY
+  DINNER_ONLY
+  BOTH
+}
+
 enum BillStatus {
   PENDING
   PAID
@@ -28,21 +34,23 @@ model Admin {
 }
 
 model Customer {
-  id        String   @id @default(uuid())
-  adminId   String
-  name      String
-  phone     String
-  location  String?
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
+  id             String         @id @default(uuid())
+  adminId        String?
+  name           String
+  phone          String
+  location       String?
+  mealPreference MealPreference @default(BOTH)
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
 
-  admin Admin          @relation(fields: [adminId], references: [id])
+  admin Admin?         @relation(fields: [adminId], references: [id])
   rates CustomerRate[]
   meals MealEntry[]
   bills Bill[]
 
-  @@unique([adminId, phone])
+  @@unique([phone])
   @@index([adminId])
+  @@index([mealPreference])
 }
 
 model CustomerRate {

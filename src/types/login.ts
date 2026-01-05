@@ -26,6 +26,8 @@ export const userSchema = z.object({
     .trim()
     .min(2, { error: "Location name must be more then 5 characters." })
     .max(50, { error: "Location name should not more then 50 characters." }),
+  rate: z.number({error:"Rate required."}),
+  mealType:z.string({error:"Meal type is required."})
 });
 
 export type Login = z.infer<typeof loginSchema>;
