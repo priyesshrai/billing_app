@@ -1,14 +1,14 @@
-"use server";
 import jwt from "jsonwebtoken";
 
 const JWT_SECRET = process.env.JWT_SECRET!;
 
 interface DecodedUser {
+  sub: string;
   name: string;
   email: string;
 }
 
-export function verifyUser(token: string): DecodedUser | null {
+export function verifyUser(token: string | null): DecodedUser | null {
   try {
     if (!token) {
       return null;

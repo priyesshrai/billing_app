@@ -31,7 +31,7 @@ model Customer {
   id        String   @id @default(uuid())
   adminId   String
   name      String
-  phone     String?
+  phone     String
   location  String?
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -41,6 +41,7 @@ model Customer {
   meals MealEntry[]
   bills Bill[]
 
+  @@unique([adminId, phone])
   @@index([adminId])
 }
 
@@ -48,7 +49,7 @@ model CustomerRate {
   id         String   @id @default(uuid())
   customerId String
   mealType   MealType
-  rate       Int // price in rupees
+  rate       Int
   createdAt  DateTime @default(now())
 
   customer Customer @relation(fields: [customerId], references: [id])
@@ -60,8 +61,8 @@ model MealEntry {
   id         String   @id @default(uuid())
   customerId String
   mealType   MealType
-  date       DateTime // only date matters
-  rate       Int // stored for history safety
+  date       DateTime
+  rate       Int
   createdAt  DateTime @default(now())
 
   customer Customer @relation(fields: [customerId], references: [id])
@@ -73,7 +74,7 @@ model MealEntry {
 model Bill {
   id          String     @id @default(uuid())
   customerId  String
-  month       Int // 1–12
+  month       Int
   year        Int
   totalAmount Int
   status      BillStatus @default(PENDING)
