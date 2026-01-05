@@ -5,6 +5,7 @@ import { userSchema } from "@/types/login";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
 
+//creating customer.
 export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get("x-forwarded-for") || "unknown";
@@ -68,6 +69,72 @@ export async function POST(req: NextRequest) {
     );
   } catch (error: any) {
     console.error("Login error:", error);
+    return NextResponse.json(
+      { error: error.message || "Something went wrong" },
+      { status: 401 }
+    );
+  }
+}
+
+//deleting customer
+export async function DELETE(req: NextRequest) {
+  try {
+    const ip = req.headers.get("x-forwarded-for") || "unknown";
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Too many login attempts. Try again later." },
+        { status: 429 }
+      );
+    }
+    const token = req.cookies.get("app_token")?.value;
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const validUser = verifyUser(token);
+    if (!validUser || !validUser.sub) {
+      return NextResponse.json(
+        { error: "Invalid or expired token" },
+        { status: 401 }
+      );
+    }
+
+    const { searchParams } = new URL(req.url);
+    const customerId = searchParams.get("user_id")?.trim() || "";
+
+    if (!customerId) {
+      return NextResponse.json(
+        { error: "Customer id is required" },
+        { status: 400 }
+      );
+    }
+
+    const customer = await prisma.customer.findFirst({
+      where: {
+        id: customerId,
+        adminId: validUser.sub,
+        isActive: true,
+      },
+    });
+
+    if (!customer) {
+      return NextResponse.json(
+        { error: "Customer not found" },
+        { status: 404 }
+      );
+    }
+
+    await prisma.customer.update({
+      where: { id: customerId },
+      data: { isActive: false },
+    });
+
+    return NextResponse.json(
+      { message: "Customer removed successfully" },
+      { status: 200 }
+    );
+  } catch (error: any) {
+    console.error("Customer delete error:", error);
     return NextResponse.json(
       { error: error.message || "Something went wrong" },
       { status: 401 }
