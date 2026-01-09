@@ -31,7 +31,7 @@ export default function ProfileDropdown({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold cursor-pointer">
+        <div className="w-10 h-10 rounded-full bg-zinc-900 text-white flex items-center justify-center font-bold cursor-pointer">
           {generateNameInitials(user.name)}
         </div>
       </DropdownMenuTrigger>
