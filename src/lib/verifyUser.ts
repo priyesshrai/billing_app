@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 
 const JWT_SECRET = process.env.JWT_SECRET!;
 
-interface DecodedUser {
+export interface DecodedUser {
   sub: string;
   name: string;
   email: string;

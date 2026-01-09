@@ -45,9 +45,9 @@ export default function LoginForm() {
     },
     onSuccess: () => {
       setFormValue({ email: "", password: "" });
-    //   setTimeout(() => {
-    //     redirect("/admin/dashboard");
-    //   }, 800);
+      setTimeout(() => {
+        redirect("/admin/dashboard");
+      }, 800);
     },
   });
   const { mutate, isPending, isError, error, isSuccess } = loginMutation;
