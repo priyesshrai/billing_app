@@ -104,7 +104,7 @@ export default function LoginForm() {
       <button
         disabled={disableButton || isPending || isSuccess}
         role="button"
-        className={`w-full flex items-center justify-center bg-zinc-800 py-2.5 text-white mt-3 rounded font-medium text-lg ${
+        className={`w-full flex items-center justify-center bg-zinc-800 py-2.5 text-white mt-3 rounded-md font-medium text-lg ${
           disableButton ? "cursor-not-allowed" : "cursor-pointer"
         } `}
       >

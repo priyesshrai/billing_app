@@ -30,8 +30,9 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { data, success, error } = userSchema.safeParse(body);
 
+    const { data, success, error } = userSchema.safeParse(body.customer);
+    
     if (!success) {
       return NextResponse.json(
         {
@@ -202,7 +203,7 @@ export async function GET(req: NextRequest) {
       50
     );
     const state = (searchParams.get("state") || "active").toLowerCase();
-    const mealType = (searchParams.get("meal") || "BOTH");
+    const mealType = searchParams.get("meal") || "BOTH";
     const skip = (page - 1) * limit;
     const isActive = state === "inactive" ? false : true;
 
